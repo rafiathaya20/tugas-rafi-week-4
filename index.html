@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Information System</title>
+
+<style>
+
+/* ================= ORIGINAL ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(rgba(5,10,25,0.9), rgba(5,10,25,0.95)),
+                url('https://images.unsplash.com/photo-1507842217343-583bb7270b66');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    color: #d1d5db;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* SEARCH */
+.search-container {
+    display: flex;
+    justify-content: center;
+    margin: 40px 0;
+}
+
+.search-box {
+    width: 420px;
+    max-width: 90%;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 50px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.08);
+    color: #d1d5db;
+    backdrop-filter: blur(20px);
+    font-size: 15px;
+}
+
+.search-box input:focus {
+    box-shadow: 0 0 20px rgba(56,189,248,0.7);
+}
+
+/* MAIN */
+.main {
+    max-width: 900px;
+    margin: auto;
+}
+
+/* GRID */
+.book-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 30px;
+    padding: 20px;
+}
+
+/* CARD */
+.book-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.4s;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+}
+
+.book-card:hover {
+    transform: translateY(-12px) scale(1.07);
+    box-shadow: 0 0 40px rgba(56,189,248,0.6);
+}
+
+/* COVER */
+.book-cover {
+    width: 100%;
+    height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #d1d5db;
+    position: relative;
+    overflow: hidden;
+}
+
+.book-cover::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(120deg, transparent, rgba(56,189,248,0.3), transparent);
+    transform: rotate(25deg);
+    opacity: 0;
+    transition: 0.5s;
+}
+
+.book-card:hover .book-cover::before {
+    opacity: 1;
+}
+
+/* INFO */
+.info {
+    padding: 12px;
+    text-align: center;
+}
+
+.info h4 { font-size: 15px; }
+.info p { font-size: 12px; color: #d1d5db; }
+.info span { font-size: 11px; color: #38bdf8; }
+
+/* ================= EXTRA ================= */
+
+/* Animasi */
+body { animation: fadeInPage 1.2s ease; }
+@keyframes fadeInPage {
+    from {opacity:0; transform:translateY(20px);}
+    to {opacity:1; transform:translateY(0);}
+}
+
+.book-card { opacity:0; animation: cardFade 0.6s forwards; }
+@keyframes cardFade { to {opacity:1;} }
+
+/* Favorite */
+.book-card.favorite { outline:2px solid gold; }
+
+/* Button */
+button {
+    margin:5px;
+    padding:8px 14px;
+    border:none;
+    border-radius:20px;
+    background: rgba(255,255,255,0.1);
+    color:#d1d5db;
+    cursor:pointer;
+}
+
+/* Modal */
+#bookModal {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+}
+
+#modalContent {
+    background: rgba(20,20,30,0.95);
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    transform: scale(0.7);
+    transition:0.3s;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+✨ Library Information System
+
+<div style="width:60px; height:2px; background:#d1d5db; margin:10px auto; opacity:0.6;"></div>
+
+<div style="font-size:14px; font-weight:normal; margin-top:8px;">
+Literature catalog interface to support digital transformation and service automation.
+</div>
+</header>
+
+<div class="search-container">
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Cari novel favorit..." onkeyup="searchBook()">
+</div>
+</div>
+
+<!-- FILTER -->
+<div style="text-align:center;">
+<button onclick="filterCategory('all')">Semua</button>
+<button onclick="filterCategory('Fiksi')">Fiksi</button>
+<button onclick="filterCategory('Romantis')">Romantis</button>
+<button onclick="filterCategory('Fantasi')">Fantasi</button>
+<button onclick="filterCategory('Inspiratif')">Inspiratif</button>
+</div>
+
+<!-- PANEL -->
+<div style="text-align:center;">
+<button onclick="exportData()">💾 Export</button>
+<input type="file" id="importFile" hidden onchange="importData(event)">
+<button onclick="document.getElementById('importFile').click()">📂 Import</button>
+</div>
+
+<div id="stats" style="text-align:center;"></div>
+<div id="recommendation" style="text-align:center; color:#38bdf8;"></div>
+
+<div class="main">
+<div class="book-container">
+
+<div class="book-card">
+<div class="book-cover" style="background: linear-gradient(135deg, #1f2937, #374151, #111827);">Laskar Pelangi</div>
+<div class="info"><h4>Laskar Pelangi</h4><p>Andrea Hirata</p><span>Fiksi • 2005</span></div>
+</div>
+
+<div class="book-card">
+<div class="book-cover" style="background: linear-gradient(135deg, #0f172a, #1e293b);">Bumi</div>
+<div class="info"><h4>Bumi</h4><p>Tere Liye</p><span>Fantasi • 2014</span></div>
+</div>
+
+<div class="book-card">
+<div class="book-cover" style="background: linear-gradient(135deg, #3f1d2e, #7f1d1d);">Dilan 1990</div>
+<div class="info"><h4>Dilan 1990</h4><p>Pidi Baiq</p><span>Romantis • 2014</span></div>
+</div>
+
+<div class="book-card">
+<div class="book-cover" style="background: linear-gradient(135deg, #1e3a8a, #1e40af);">Negeri 5 Menara</div>
+<div class="info"><h4>Negeri 5 Menara</h4><p>Ahmad Fuadi</p><span>Inspiratif • 2009</span></div>
+</div>
+
+<div class="book-card">
+<div class="book-cover" style="background: linear-gradient(135deg, #4c1d95, #6d28d9);">Perahu Kertas</div>
+<div class="info"><h4>Perahu Kertas</h4><p>Dee Lestari</p><span>Romantis • 2009</span></div>
+</div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div id="bookModal">
+<div id="modalContent">
+<h2 id="modalTitle"></h2>
+<p id="modalAuthor"></p>
+<p id="modalInfo"></p>
+<button onclick="closeModal()">Tutup</button>
+</div>
+</div>
+
+<audio id="hoverSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+
+<script>
+
+// Tambah nomor urut
+document.querySelectorAll(".book-card").forEach((card, i) => {
+    let title = card.querySelector("h4");
+    title.innerText = (i + 1) + ". " + title.innerText;
+});
+
+function searchBook() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let cards = document.getElementsByClassName("book-card");
+    for (let i = 0; i < cards.length; i++) {
+        let text = cards[i].innerText.toLowerCase();
+        cards[i].style.display = text.includes(input) ? "block" : "none";
+    }
+}
+
+let books = [];
+document.querySelectorAll(".book-card").forEach((card,i)=>{
+    books.push({
+        index:i,
+        title:card.querySelector("h4").innerText,
+        author:card.querySelector("p").innerText,
+        category:card.querySelector("span").innerText.split("•")[0].trim()
+    });
+});
+
+function filterCategory(cat){
+    document.querySelectorAll(".book-card").forEach((card,i)=>{
+        card.style.display=(cat==="all"||books[i].category===cat)?"block":"none";
+    });
+}
+
+const favKey="favoriteBooks";
+function getFavorites(){return JSON.parse(localStorage.getItem(favKey))||[];}
+function saveFavorites(f){localStorage.setItem(favKey,JSON.stringify(f));}
+
+document.querySelectorAll(".book-card").forEach((card,i)=>{
+    card.addEventListener("contextmenu",(e)=>{
+        e.preventDefault();
+        let favs=getFavorites();
+        if(favs.includes(i)){
+            favs=favs.filter(x=>x!==i);
+            card.classList.remove("favorite");
+        }else{
+            favs.push(i);
+            card.classList.add("favorite");
+        }
+        saveFavorites(favs);
+    });
+
+    card.addEventListener("click",()=>{
+        openModal(
+            card.querySelector("h4").innerText,
+            card.querySelector("p").innerText,
+            card.querySelector("span").innerText
+        );
+    });
+
+    card.addEventListener("mouseenter",()=>{
+        let s=document.getElementById("hoverSound");
+        s.currentTime=0;
+        s.play();
+    });
+});
+
+getFavorites().forEach(i=>{
+    document.querySelectorAll(".book-card")[i].classList.add("favorite");
+});
+
+function openModal(t,a,i){
+    modalTitle.innerText=t;
+    modalAuthor.innerText=a;
+    modalInfo.innerText=i;
+    bookModal.style.display="flex";
+    setTimeout(()=>modalContent.style.transform="scale(1)",50);
+}
+
+function closeModal(){
+    modalContent.style.transform="scale(0.7)";
+    setTimeout(()=>bookModal.style.display="none",200);
+}
+
+window.addEventListener("scroll",()=>{
+    document.body.style.backgroundPosition=`center ${window.scrollY*0.3}px`;
+});
+
+setInterval(()=>{
+    let favs=getFavorites();
+    stats.innerText=`📚 ${books.length} buku | ⭐ ${favs.length} favorit`;
+
+    if(favs.length){
+        let cat=books[favs[0]].category;
+        let rec=books.find((b,i)=>b.category===cat&&!favs.includes(i));
+        if(rec) recommendation.innerText=`🤖 ${rec.title}`;
+    }
+},1000);
+
+function exportData(){
+    let blob=new Blob([JSON.stringify({favorites:getFavorites()})]);
+    let a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="data.json";
+    a.click();
+}
+
+function importData(e){
+    let reader=new FileReader();
+    reader.onload=(x)=>{
+        let d=JSON.parse(x.target.result);
+        localStorage.setItem(favKey,JSON.stringify(d.favorites));
+        location.reload();
+    };
+    reader.readAsText(e.target.files[0]);
+}
+
+</script>
+
+</body>
+</html>
